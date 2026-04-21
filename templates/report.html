@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report • Plant Disease Recognition</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ cache_bust }}">
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+  <div class="container py-4 report-page">
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-3 no-print report-toolbar">
+      <a class="btn btn-outline-secondary btn-sm" href="/analysis/{{ analysis.id }}">Back</a>
+      <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <div class="card border-0 shadow-sm report-shell">
+      <div class="card-body p-4 p-xl-5">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 report-header">
+          <div class="d-flex align-items-center gap-2">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="26" height="26">
+            <div>
+              <div class="fw-semibold">Plant Disease Recognition</div>
+              <div class="report-subtitle">Printed report view</div>
+            </div>
+          </div>
+          <div class="small text-muted">Report #{{ analysis.id }} • Analyzed at: {{ analysis.created_at }}</div>
+        </div>
+
+        <div class="row g-4 g-xl-5">
+          <div class="col-12 col-lg-4">
+            <div class="result-img-wrap report-image-wrap">
+              <img src="{{ analysis.image_url }}" alt="Uploaded leaf" class="result-image" loading="lazy">
+            </div>
+          </div>
+          <div class="col-12 col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 report-title-row">
+              <span class="badge text-bg-success report-badge">Prediction</span>
+              <div class="h5 mb-0 fw-semibold report-title">{{ analysis.prediction_name|replace('___', ' ')|replace('_',
+                ' ') }}
+              </div>
+            </div>
+
+            {% set cause_text = analysis.cause or 'Not available for this prediction.' %}
+            {% set cure_text = analysis.cure or 'Not available for this prediction.' %}
+
+            <div class="report-section-grid">
+              <section class="report-section">
+                <div class="report-section-head">
+                  <div class="report-section-kicker">Cause / Etiology</div>
+                </div>
+                <div class="report-section-body">
+                  {% set cause_lines = cause_text.split('\n') %}
+                  {% if cause_lines|length > 1 %}
+                  <ul class="detail-list">
+                    {% for line in cause_lines %}
+                    {% set clean = line.strip() %}
+                    {% if clean %}
+                    <li>{{ clean.lstrip('-• ').strip() }}</li>
+                    {% endif %}
+                    {% endfor %}
+                  </ul>
+                  {% else %}
+                  <p class="mb-0">{{ cause_text }}</p>
+                  {% endif %}
+                </div>
+              </section>
+
+              <section class="report-section">
+                <div class="report-section-head">
+                  <div class="report-section-kicker">Treatment & Management</div>
+                </div>
+                <div class="report-section-body">
+                  {% set cure_lines = cure_text.split('\n') %}
+                  {% if cure_lines|length > 1 %}
+                  <ul class="detail-list">
+                    {% for line in cure_lines %}
+                    {% set clean = line.strip() %}
+                    {% if clean %}
+                    <li>{{ clean.lstrip('-• ').strip() }}</li>
+                    {% endif %}
+                    {% endfor %}
+                  </ul>
+                  {% else %}
+                  <p class="mb-0">{{ cure_text }}</p>
+                  {% endif %}
+                </div>
+              </section>
+
+              <section class="report-section">
+                <div class="report-section-head">
+                  <div class="report-section-kicker">Notes</div>
+                </div>
+                <div class="report-section-body">
+                  <p class="mb-2">Always follow local agriculture guidelines and label instructions.</p>
+                  <p class="mb-0">{{ model_notes.privacy if model_notes else 'Uploaded images are stored locally for history and reports.' }}</p>
+                </div>
+              </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ cache_bust }}"></script>
+</body>
+
+</html>
